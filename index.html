@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>집중 대시보드 - 뽀모도로 타이머와 할 일</title>
+  <meta name="description" content="설치해서 바탕화면에 두고 쓰는 무료 뽀모도로 타이머, 할 일 목록, 배경 소리, 집중 통계.">
+  <meta name="theme-color" content="#16181d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>집중 대시보드 <span id="proBadge" class="badge" hidden>PRO</span></h1>
+    <div class="head-actions">
+      <button id="miniBtn" class="ghost small" title="화면 위에 작은 타이머 띄우기">미니 모드</button>
+      <select id="themeSel" class="ghost small" title="테마">
+        <option value="dark">다크</option>
+        <option value="light">라이트</option>
+        <option value="forest" data-pro>숲 (Pro)</option>
+        <option value="ocean" data-pro>바다 (Pro)</option>
+        <option value="sunset" data-pro>노을 (Pro)</option>
+      </select>
+      <button id="proBtn" class="ghost small">Pro 업그레이드</button>
+      <button id="installBtn" class="ghost small" hidden>바탕화면에 설치</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card timer-card">
+      <div class="modes" role="tablist">
+        <button data-mode="focus" class="mode active">집중</button>
+        <button data-mode="short" class="mode">짧은 휴식</button>
+        <button data-mode="long" class="mode">긴 휴식</button>
+      </div>
+      <div id="time" class="time" aria-live="polite">25:00</div>
+      <div id="currentTask" class="current-task">할 일을 골라 집중을 시작하세요</div>
+      <div class="controls">
+        <button id="startBtn" class="primary">시작</button>
+        <button id="resetBtn" class="ghost">초기화</button>
+        <button id="skipBtn" class="ghost">건너뛰기</button>
+        <button id="exitMini" class="ghost" hidden>크게 보기</button>
+      </div>
+      <div class="sound-row">
+        <select id="soundSel" title="배경 소리">
+          <option value="off">배경 소리 끔</option>
+          <option value="rain">빗소리</option>
+          <option value="white">백색소음</option>
+          <option value="brown">갈색소음 (파도)</option>
+          <option value="pink">분홍소음</option>
+        </select>
+        <input type="range" id="volume" min="0" max="1" step="0.05" title="볼륨">
+        <label class="inline"><input type="checkbox" id="soundOnlyFocus"> 집중할 때만</label>
+      </div>
+      <details class="settings">
+        <summary>설정</summary>
+        <label>집중 (분) <input type="number" id="setFocus" min="1" max="120"></label>
+        <label>짧은 휴식 (분) <input type="number" id="setShort" min="1" max="60"></label>
+        <label>긴 휴식 (분) <input type="number" id="setLong" min="1" max="60"></label>
+        <label class="inline"><input type="checkbox" id="setAuto"> 다음 단계 자동 시작</label>
+        <label class="inline"><input type="checkbox" id="setSound"> 종료 알림음</label>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>할 일</h2>
+      <form id="todoForm">
+        <input id="todoInput" placeholder="할 일을 입력하고 Enter" autocomplete="off" maxlength="120">
+      </form>
+      <ul id="todoList"></ul>
+      <button id="clearDone" class="ghost small">완료 항목 지우기</button>
+    </section>
+
+    <section class="card">
+      <h2>집중 기록</h2>
+      <div class="goal">
+        <div class="goal-head">
+          <span>오늘 목표 <b id="goalText">0 / 8</b></span>
+          <label>🍅 <input type="number" id="goalInput" min="1" max="30"> 개</label>
+        </div>
+        <div class="bar"><i id="goalBar"></i></div>
+      </div>
+      <div class="stats">
+        <div><span id="todayCount">0</span><small>오늘 집중 횟수</small></div>
+        <div><span id="todayMin">0</span><small>오늘 집중 분</small></div>
+        <div><span id="streak">0</span><small>연속 일수</small></div>
+      </div>
+      <div id="weekChart" class="week" aria-label="최근 7일 집중 시간"></div>
+      <div class="pro-actions">
+        <button id="detailBtn" class="ghost small">상세 통계 <em>Pro</em></button>
+        <button id="shareBtn" class="ghost small">공유 카드 만들기 <em>Pro</em></button>
+        <button id="csvBtn" class="ghost small">CSV 내보내기 <em>Pro</em></button>
+      </div>
+    </section>
+
+    <section class="card wide" id="detailCard" hidden>
+      <h2>상세 통계 (최근 12주)</h2>
+      <div id="heatmap" class="heatmap"></div>
+      <h2 class="mt">할 일별 집중</h2>
+      <ul id="taskStats" class="task-stats"></ul>
+    </section>
+  </main>
+
+  <dialog id="proDialog">
+    <h2>집중 대시보드 Pro</h2>
+    <ul class="pro-list">
+      <li>상세 통계: 12주 히트맵, 할 일별 집중 시간</li>
+      <li>집중 기록 CSV 내보내기</li>
+      <li>SNS 공유 카드 이미지</li>
+      <li>추가 테마 3종</li>
+      <li>기기 간 동기화 (준비 중)</li>
+    </ul>
+    <div class="plans">
+      <a class="plan" id="buyMonthly" target="_blank" rel="noopener">월간<b>2,900원</b></a>
+      <a class="plan best" id="buyYearly" target="_blank" rel="noopener">연간<b>19,900원</b>2개월 무료</a>
+      <a class="plan" id="buyLifetime" target="_blank" rel="noopener">평생 이용권<b>39,000원</b>동기화 제외</a>
+    </div>
+    <p id="priceText" class="muted">결제는 곧 열립니다. 구매 후 받은 라이선스 키를 아래에 입력하세요.</p>
+    <form id="licenseForm">
+      <input id="licenseInput" placeholder="라이선스 키 입력" autocomplete="off">
+      <button class="primary">활성화</button>
+    </form>
+    <p id="licenseMsg" class="muted"></p>
+    <button id="closePro" class="ghost small">닫기</button>
+  </dialog>
+
+  <footer>데이터는 이 기기에만 저장됩니다.</footer>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
